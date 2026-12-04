@@ -77,7 +77,7 @@ search [--kind KIND] [--limit N] [--path PATH] [--names-only] [--paths-only] <pa
 ### symbols
 
 ```bash
-symbols [--limit N] [--path PATH] <file>
+symbols [--limit N] [--path PATH] [--freq] <file>
 ```
 
 ### rdeps

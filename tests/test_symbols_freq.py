@@ -2,6 +2,8 @@
 
 import pytest
 
+from tests.fixture_catalog import HELPER_FILE
+
 pytestmark = pytest.mark.integration
 
 
@@ -9,7 +11,7 @@ class TestSymbolsFreq:
     def test_freq_flag_sorts_by_frequency(self, cli):
         """Test that --freq sorts symbols by frequency (most common first)."""
         # Get symbols with --freq flag
-        result = cli.run("symbols", "src/helper.ts", "--freq", "--limit", "20")
+        result = cli.run("symbols", HELPER_FILE, "--freq", "--limit", "20")
         assert result.returncode == 0
 
         lines = result.stdout.strip().splitlines()
@@ -40,7 +42,7 @@ class TestSymbolsFreq:
 
     def test_freq_flag_with_ties_sorts_alphabetically(self, cli):
         """Test that symbols with same frequency are sorted alphabetically."""
-        result = cli.run("symbols", "src/helper.ts", "--freq", "--limit", "20")
+        result = cli.run("symbols", HELPER_FILE, "--freq", "--limit", "20")
         assert result.returncode == 0
 
         lines = result.stdout.strip().splitlines()
@@ -83,7 +85,7 @@ class TestSymbolsFreq:
 
     def test_without_freq_flag_maintains_original_order(self, cli):
         """Test that without --freq, symbols maintain their original order (by line number)."""
-        result = cli.run("symbols", "src/helper.ts", "--limit", "10")
+        result = cli.run("symbols", HELPER_FILE, "--limit", "10")
         assert result.returncode == 0
 
         lines = result.stdout.strip().splitlines()

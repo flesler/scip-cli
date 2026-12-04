@@ -32,11 +32,10 @@ Enhancement suggestions are welcome! Please:
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
-4. Run tests: `pytest`
-5. Run linter: `ruff check .` and `ruff format .`
-6. Commit your changes (`git commit -m 'Add amazing feature'`)
-7. Push to the branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
+4. Run `./scripts/test.sh`
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
 
 ## Development Setup
 
@@ -52,26 +51,20 @@ pip install -e ".[dev]"
 pre-commit install
 
 ./scripts/test.sh
-
-# Run linter
-ruff check .
-ruff format .
 ```
 
 ## Testing
 
-- Run full test suite: `pytest`
-- Run E2E tests: `pytest tests/test_e2e.py tests/test_e2e_analyze_patterns.py`
-- Integration tests require Node.js and `npx` (for `scip-typescript`)
+- Full gate: `./scripts/test.sh` (lint, format, basedpyright, pytest)
+- E2E tests require Node.js and `npx` (for `scip-typescript`)
+- E2e conventions are enforced by `tests/test_repo_guards.py`; details in skill `test` (`.cursor/skills/test/SKILL.md`)
 
 ## Code Style
 
-- Python 3.9+
-- Line length: 120 characters
+- Python 3.10+ (see `requires-python` in `pyproject.toml`)
 - Use type hints where practical
 - Follow existing code patterns
-- No unnecessary comments
-- Use double quotes for strings
+- Formatting and lint rules are enforced by ruff via `./scripts/test.sh`
 
 ## Commit Messages
 
@@ -83,7 +76,7 @@ ruff format .
 ## Documentation
 
 - Update README.md for user-facing changes
-- Update SKILL.md if CLI flags or commands change
+- Update `scip_cli/SKILL.md` when CLI flags or commands change (parity test will fail otherwise)
 - Add docstrings to new functions
 - Keep comments minimal but meaningful
 

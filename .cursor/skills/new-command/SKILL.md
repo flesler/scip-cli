@@ -5,7 +5,7 @@ description: Read when adding or changing a scip-cli CLI subcommand.
 
 # New or changed CLI command
 
-User-facing reference lives in `scip_cli/SKILL.md` + `README.md` (must match `scip_cli/__main__.py` flags). Run `scip-cli skill` to verify dump.
+User-facing reference lives in `scip_cli/SKILL.md` + `README.md` (`tests/test_repo_guards.py` enforces argparse parity). Run `scip-cli skill` to verify dump.
 
 ## Checklist
 

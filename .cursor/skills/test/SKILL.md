@@ -22,11 +22,10 @@ Repo root only. Bootstrap: `.cursor/rules/agent.mdc` (editable install, Node for
 
 ## E2e rules
 
-- In-process only: `tests/e2e_harness.py` (`CliRunner`, `run_cli`) patches `scip_cli.commands.<cmd>.setup` — **never** subprocess `scip-cli` in tests.
-- **Never** call `reindex` in e2e (mutates `~/.cache/scip-cli`).
+- In-process CLI via `tests/e2e_harness.py` (`run_cli` / `cli` fixture). Repo guards: `tests/test_repo_guards.py`.
 - Session fixture `indexed_fixture` indexes `tests/fixtures/typescript-project/` once (real `scip-typescript`).
-- Stable symbols/paths: add constants to `tests/fixture_catalog.py`; import in tests — do not hardcode fixture paths in test bodies.
-- New CLI command: append `scip_cli.commands.<cmd>.setup` to `COMMAND_SETUP_PATHS` in `e2e_harness.py`.
+- Stable symbols/paths: add constants to `tests/fixture_catalog.py` and import them in tests.
+- New CLI command that uses `session.setup`: append `scip_cli.commands.<cmd>.setup` to `COMMAND_SETUP_PATHS` in `e2e_harness.py`.
 
 ## Fixture vs in-memory DB
 
@@ -35,7 +34,7 @@ Repo root only. Bootstrap: `.cursor/rules/agent.mdc` (editable install, Node for
 |SCIP symbol shapes, analyze false positives, CLI output|Fixture e2e (`test_e2e*.py`)|
 |Tarjan, section wiring, one-off SQL plumbing|`tests/analyze_db.py` + `test_analyze_graph.py`|
 
-Prefer fixture e2e for indexer-dependent behavior. Details: `agent.mdc` § TDD.
+Prefer fixture e2e for indexer-dependent behavior.
 
 ## After command / flag changes
 

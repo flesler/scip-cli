@@ -29,7 +29,8 @@ else:
     logging.disable(logging.DEBUG)
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
+    """Construct the CLI argument parser (shared with doc-parity tests)."""
     parser = argparse.ArgumentParser(
         prog="scip-cli",
         description="Fast code intelligence via SCIP indexes",
@@ -243,6 +244,11 @@ def main() -> None:
         help="Keep external library symbols without definitions (increases index size ~5x)",
     )
 
+    return parser
+
+
+def main() -> None:
+    parser = build_parser()
     args = parser.parse_args()
 
     if args.version:

@@ -9,7 +9,7 @@ description = "Fast code intelligence via SCIP indexes"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Ariel Flesler"}]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -40,7 +40,7 @@ dev = [
 
 [tool.ruff]
 line-length = 120
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF"]
@@ -66,7 +66,7 @@ include = ["scip_cli", "scripts"]
 exclude = ["tests"]
 
 # Gradual typing: basedpyright's unknown* rules fire hundreds of times on CLI/SQL glue
-# pythonVersion=3.10 matches union syntax in annotations; package still supports 3.9 via __future__ annotations
+# pythonVersion matches requires-python (>=3.10) and CI matrix
 reportAny = "none"
 reportUnknownParameterType = "none"
 reportUnknownArgumentType = "none"
