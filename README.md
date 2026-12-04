@@ -129,17 +129,19 @@ scip-cli <command> [arguments]
 
 ### Commands
 
-- `refs <symbol>` - Find all references to a symbol (`--path` to scope)
-- `code <symbol>` - Find symbol definition with source code (`--path`, `--max-lines`, `--full`, `--offset`, `--snippet`, `--line-numbers`)
-- `search <pattern>` - Search symbols by name pattern (`--path`)
-- `symbols <file>` - List all symbols in a file (`--path`, `--freq`; bare filename OK)
-- `rdeps <file>` - Find files that depend on a file (`--path`)
-- `deps <symbol|file>` - Find outbound dependencies (what a symbol or file calls) (`--path`, `--paths-only`)
-- `members <symbol>` - List members of a class/interface (`--path`)
-- `query <sql>` - SQL against the project index (`--format tsv|csv|json`, default tsv; read-only unless `--write`)
-- `analyze [target]` - SQL health dashboards (`--limit`, `--per-check-limit`, `--priority`, `--check`, `--include-tests`). No target: project-wide; directory or file path; symbol name. See [Finding easy wins with `analyze`](#finding-easy-wins-with-analyze).
-- `reindex` - Force re-indexing (`--path`, `--tsconfig`, `--exclude`, `--fresh`, `--no-incremental`, `--unversioned`, `--with-external`; incremental by default in git TS repos)
-- `skill [path]` - Install or dump the SKILL.md
+Run `scip-cli <command> --help` for flags. User-facing behavior, gotchas, and pipelines: `scip_cli/SKILL.md` (or `scip-cli skill`).
+
+- `refs` — references to a symbol
+- `code` — definition bodies
+- `search` — symbols by name pattern
+- `symbols` — symbols in a file (bare filename OK)
+- `rdeps` — files that import a file
+- `deps` — outbound dependencies (symbol or file)
+- `members` — class/interface members
+- `query` — read-only SQL on `index.db` by default
+- `analyze` — SQL health dashboards ([finding easy wins](#finding-easy-wins-with-analyze))
+- `reindex` — rebuild index (incremental by default in git TypeScript repos)
+- `skill` — install or print `SKILL.md`
 
 ### Examples
 

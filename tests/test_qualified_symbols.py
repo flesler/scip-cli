@@ -5,6 +5,7 @@ import sqlite3
 from scip_cli.queries import get_members, resolve_symbol
 from scip_cli.symbols import extract_leaf_name, symbol_matches_qualifier
 from tests.analyze_db import AnalyzeDbBuilder
+from tests.fixture_catalog import HELPER_FILE, WIDGET_FILE
 
 OPTIONS_VERBOSE = "scip-typescript npm test 1.0 src/helper.ts/`helper.ts`/Options#typeLiteral0:verbose."
 
@@ -27,8 +28,8 @@ class TestSymbolMatchesQualifier:
 class TestResolveTypeLiteralField:
     def _db_with_options(self) -> sqlite3.Connection:
         b = AnalyzeDbBuilder()
-        b.define("src/helper.ts", "Options")
-        b.type_literal_field("src/helper.ts", "Options", "verbose")
+        b.define(HELPER_FILE, "Options")
+        b.type_literal_field(HELPER_FILE, "Options", "verbose")
         return b.finish()
 
     def test_qualified_resolve(self):
@@ -48,9 +49,9 @@ class TestResolveTypeLiteralField:
 class TestGetMembers:
     def test_class_methods(self):
         b = AnalyzeDbBuilder()
-        widget_id = b.define("src/widget.ts", "Widget")
-        b.method("src/widget.ts", "Widget", "run")
-        b.method("src/widget.ts", "Widget", "stop")
+        widget_id = b.define(WIDGET_FILE, "Widget")
+        b.method(WIDGET_FILE, "Widget", "run")
+        b.method(WIDGET_FILE, "Widget", "stop")
         db = b.finish()
 
         members = get_members(db, widget_id)
@@ -60,9 +61,9 @@ class TestGetMembers:
 
     def test_type_literal_fields(self):
         b = AnalyzeDbBuilder()
-        options_id = b.define("src/helper.ts", "Options")
-        b.type_literal_field("src/helper.ts", "Options", "verbose")
-        b.type_literal_field("src/helper.ts", "Options", "debug")
+        options_id = b.define(HELPER_FILE, "Options")
+        b.type_literal_field(HELPER_FILE, "Options", "verbose")
+        b.type_literal_field(HELPER_FILE, "Options", "debug")
         db = b.finish()
 
         members = get_members(db, options_id)

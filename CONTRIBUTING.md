@@ -57,7 +57,7 @@ pre-commit install
 
 - Full gate: `./scripts/test.sh` (lint, format, basedpyright, pytest)
 - E2E tests require Node.js and `npx` (for `scip-typescript`)
-- E2e conventions are enforced by `tests/test_repo_guards.py`; details in skill `test` (`.cursor/skills/test/SKILL.md`)
+- E2e conventions are enforced by [`tests/test_repo_guards.py`](tests/test_repo_guards.py); details in [skill `test`](.cursor/skills/test/SKILL.md)
 
 ## Code Style
 
@@ -76,7 +76,7 @@ pre-commit install
 ## Documentation
 
 - Update README.md for user-facing changes
-- Update `scip_cli/SKILL.md` when CLI flags or commands change (parity test will fail otherwise)
+- Add flags in `scip_cli/__main__.py`; update `scip_cli/SKILL.md` / README only for behavior users need beyond `scip-cli <command> --help`
 - Add docstrings to new functions
 - Keep comments minimal but meaningful
 

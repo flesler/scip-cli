@@ -13,6 +13,8 @@ from scip_cli.source import read_source_lines
 from scip_cli.sql import escape_like
 from scip_cli.symbols import SymbolKind, extract_leaf_name, infer_kind, is_type_or_interface_symbol, kind_sql_clause
 
+from .fixture_catalog import HELPER_FILE
+
 
 class TestDetectLanguage:
     def test_package_json(self, tmp_path):
@@ -142,13 +144,13 @@ class TestParseSymbol:
     def test_function(self):
         s = "scip-typescript npm sample-app 1.0 src/`helper.ts`/greet()."
         path, name = parse_symbol(s)
-        assert path == "src/helper.ts"
+        assert path == HELPER_FILE
         assert name == "greet()"
 
     def test_class(self):
         s = "scip-typescript npm sample-app 1.0 src/`helper.ts`/WidgetOptions#"
         path, name = parse_symbol(s)
-        assert path == "src/helper.ts"
+        assert path == HELPER_FILE
         assert name == "WidgetOptions#"
 
     def test_nested_path(self):

@@ -3,6 +3,7 @@
 from scip_cli.analyze.graph import find_longer_cycles
 
 from .analyze_db import AnalyzeDbBuilder
+from .fixture_catalog import TYPE_A_FILE, TYPE_B_FILE
 
 
 class TestFindLongerCycles:
@@ -35,10 +36,10 @@ class TestCycleTypeFiltering:
         from scip_cli.analyze.graph import fetch_file_edges
 
         b = AnalyzeDbBuilder()
-        t_a = b.define_type("src/types/a.ts", "AType")
-        t_b = b.define_type("src/types/b.ts", "BType")
-        b.reference("src/types/a.ts", t_b)
-        b.reference("src/types/b.ts", t_a)
+        t_a = b.define_type(TYPE_A_FILE, "AType")
+        t_b = b.define_type(TYPE_B_FILE, "BType")
+        b.reference(TYPE_A_FILE, t_b)
+        b.reference(TYPE_B_FILE, t_a)
         edges = fetch_file_edges(b.finish())
         assert edges == []
 

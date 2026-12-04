@@ -50,67 +50,39 @@ Default `--limit` is **10** on query commands unless noted. Stdout = records; st
 
 ## Commands
 
+Flags and usage lines live in argparse — run `scip-cli <command> --help`. Sections below cover behavior `--help` does not spell out.
+
 ### code
 
-```bash
-code [--kind KIND] [--limit N] [--max-lines N] [--offset N] [--full] [--path PATH] [--snippet] [--line-numbers] <symbol> [...]
-```
-
-`--kind`: `function`, `method`, `class`, `property`. Multiple symbols: each block prefixed on stdout. `--max-lines` per body (default 80; also 32k char cap unless `--full` or `--max-lines 0`). `--offset` is body-relative. `SCIP_CLI_MAX_DEF_LINES` overrides cap.
+Definition bodies for one or more symbols (`code greet`, `code Widget.run`). `--kind` filters `function`, `method`, `class`, `property`. Multiple symbols: each block prefixed on stdout. Default **80** lines per body (32k char cap); `--full` / `--max-lines 0` / `SCIP_CLI_MAX_DEF_LINES` for pagination.
 
 ### refs
 
-```bash
-refs [--limit N] [--path PATH] [--paths-only] <symbol> [...]
-```
-
-`file:line` per ref (reads source for lines). Multi-symbol groups prefixed on stdout.
+`file:line` per reference (source read for line text). Multi-symbol groups prefixed on stdout.
 
 ### search
 
-```bash
-search [--kind KIND] [--limit N] [--path PATH] [--names-only] [--paths-only] <pattern> [...]
-```
-
-`file:line kind name`. Patterns OR'd. Filters noisy symbols.
+`file:line kind name`; patterns OR'd. Filters noisy symbols.
 
 ### symbols
 
-```bash
-symbols [--limit N] [--path PATH] [--freq] <file>
-```
+`start-end kind name` per row. Bare filename resolves when unique. `--freq` sorts by occurrence count (ties alphabetical).
 
 ### rdeps
 
-```bash
-rdeps [--limit N] [--path PATH] <file>
-```
-
-Bare importer paths on stdout.
+Bare importer file paths on stdout.
 
 ### deps
 
-```bash
-deps [--limit N] [--path PATH] [--paths-only] <symbol|file>
-```
-
-Symbol: deps inside definition range. File: external symbols referenced. Format `file:line  symbol`; `--paths-only` dedupes files.
+Symbol: outbound mentions inside the definition range. File: external symbols referenced. Format `file:line  symbol`; `--paths-only` dedupes files.
 
 ### members
-
-```bash
-members [--limit N] [--path PATH] [--names-only] <symbol>
-```
 
 `start:end kind name`. Prefix match under parent; missing ranges filled from source when needed.
 
 ### query
 
-```bash
-query [--format tsv|csv|json] [--write] <sql> [...]
-```
-
-SQL against the cached project `index.db`. **Read-only by default** (`PRAGMA query_only`); `--write` allows mutations (commits after each statement). Default `--format` is **tsv** (header row + tab-separated values). `csv` and `json` (array of objects) are also supported. Prefer `reindex` over hand-editing the cache.
+SQL against the cached project `index.db`. **Read-only by default** (`PRAGMA query_only`); `--write` allows mutations (commits after each statement). Default output is **tsv**; prefer `reindex` over hand-editing the cache.
 
 Introspect schema (SQLite catalog + `PRAGMA`):
 
@@ -122,11 +94,7 @@ query "SELECT m.name AS table_name, p.name AS column_name, p.type FROM sqlite_sc
 
 ### analyze
 
-```bash
-analyze [--list-checks] [--limit N] [--per-check-limit N] [--path PATH] [--include-tests] [--priority LEVEL] [--check NAME] [target]
-```
-
-**Check names:** `scip-cli analyze --list-checks` (scope + one-line summary; no index required). Glue/slop pass:  
+SQL health dashboards — project, directory, file, or symbol target. **Check names:** `scip-cli analyze --list-checks` (no index required). Glue/slop pass:  
 `scip-cli analyze --check dead_exports,dead_files,single_importer_files,one_line_exports --priority high,low --limit 40`
 
 **Two “single place” checks:** `single_importer_files` (project) = whole file has one inbound importer. `single_use_imports` (file target only) = import binding imported once in that file and used once repo-wide.
@@ -144,11 +112,7 @@ Priority **high → medium → low**. `[high]` cycles, dead exports, dead files,
 
 ### reindex
 
-```bash
-reindex [--path DIR ...] [--tsconfig GLOB ...] [--exclude [GLOB ...]] [--fresh] [--no-incremental] [--unversioned] [--with-external]
-```
-
-`--path` and `--tsconfig` are TS-only and mutually exclusive. `--tsconfig` globs expanded in-tool; one heap per file by default (`SCIP_CLI_TS_INDEX_BATCH_SIZE` overrides). Scope/exclude persist in `metadata.json`.
+Rebuild the SQLite index. `--path` and `--tsconfig` are TS-only and mutually exclusive. `--tsconfig` globs expanded in-tool; one heap per file by default (`SCIP_CLI_TS_INDEX_BATCH_SIZE` overrides). Scope/exclude persist in `metadata.json`.
 
 `--exclude GLOB` drops matching docs post-convert (repeatable; merges `.scip-cli.json` `excludeGlobs`). Bare `--exclude` clears list; `--exclude foo --exclude` keeps `foo`. No `/` = basename; with `/` = repo-relative.
 

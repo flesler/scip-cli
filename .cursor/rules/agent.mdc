@@ -5,9 +5,9 @@ alwaysApply: true
 
 # scip-cli agent
 
-**Work from repo root.** CLI usage: `scip-cli skill` (source: `scip_cli/SKILL.md`). Read once per task — do not duplicate SKILL here.
+**Work from repo root.** CLI behavior: [`scip_cli/SKILL.md`](scip_cli/SKILL.md) and `scip-cli <command> --help`. Read once per task — do not duplicate SKILL here.
 
-**Cursor:** On-demand skills (`.cursor/skills/`: `test`, `sql-bench`, `new-command`; folder name = frontmatter `name:`) and slash commands (`.cursor/commands/`: `dogfood`, `migration-problems`, `release`) — never duplicate the same workflow as both.
+**Cursor:** On-demand skills in [`.cursor/skills/`](.cursor/skills/) (`test`, `sql-bench`, `new-command`; folder name = frontmatter `name:`). Slash workflows in [`.cursor/commands/`](.cursor/commands/) (`dogfood`, `migration-problems`, `release`) — never duplicate the same workflow as both.
 
 **Almost always:** bare `scip-cli` on PATH = **this checkout live** (`pip install -e ".[dev]"`). Never `.venv/bin/scip-cli` or `python -m scip_cli`. PyPI install only for brief release smoke-tests, then `pip install -e ".[dev]"` again.
 
@@ -20,11 +20,11 @@ pre-commit install
 scip-cli skill ~/.claude/skills/scip-cli/
 ```
 
-Node.js + `npx` for integration tests (`scip-typescript`). Optional `SCIP_CLI_DEBUG=1` (SQL to stderr). **CI gate:** `./scripts/test.sh`.
+Node.js + `npx` for integration tests (`scip-typescript`). Optional `SCIP_CLI_DEBUG=1` (SQL to stderr). **CI gate:** [`scripts/test.sh`](scripts/test.sh).
 
 ## Before review subagents
 
-Run **`/dogfood`** (`.cursor/commands/dogfood.md`). README § *Finding easy wins with analyze* — target = project, directory, file, or symbol (not `--path` for scope). Priority: cycles → dead exports → same-file-only (`_`) → stale types. `analyze` skips tests by default (`--include-tests` to include). Do not spawn broad reviewers until `/dogfood` is done (or explain why skipped).
+Run **`/dogfood`** ([`.cursor/commands/dogfood.md`](.cursor/commands/dogfood.md)). [`README.md`](README.md) § *Finding easy wins with analyze* — target = project, directory, file, or symbol (not `--path` for scope). Priority: cycles → dead exports → same-file-only (`_`) → stale types. `analyze` skips tests by default (`--include-tests` to include). Do not spawn broad reviewers until `/dogfood` is done (or explain why skipped).
 
 ## Analyze feedback loop (mandatory)
 
@@ -34,7 +34,7 @@ When you or a review subagent finds a repo issue — bug, dead code, cycle, risk
 
 If **yes** (signal in `documents`, `mentions`, `global_symbols`, `defn_enclosing_ranges`):
 
-1. **Red on the fixture** — minimal repro + e2e test (skill `test`); no real customer repo names.
+1. **Red on the fixture** — minimal repro + e2e test ([skill `test`](.cursor/skills/test/SKILL.md)); no real customer repo names.
 2. **Extend `analyze`** — SQL/heuristic in `scip_cli/analyze/`; unit tests for plumbing only (`analyze_db.py`, `test_analyze_graph.py`).
 3. **Dogfood** — `reindex` here or re-run fixture e2e; confirm signal or filter false positive.
 4. **Then** fix production code (or document a blind spot).
@@ -57,5 +57,5 @@ Add SQL checks when the gap is index-visible before the next manual review pass.
 
 ## Docs
 
-- `README.md` — install + analyze guide
-- `scip_cli/SKILL.md` — CLI reference (`tests/test_repo_guards.py` enforces flag parity)
+- [`README.md`](README.md) — install + analyze guide
+- [`scip_cli/SKILL.md`](scip_cli/SKILL.md) — gotchas and pipelines; flags from `scip-cli <command> --help`

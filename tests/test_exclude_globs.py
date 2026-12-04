@@ -20,6 +20,7 @@ from tests.fixture_catalog import (
     FN_FIXTURE_ONLY_HELPER,
     FN_GREET,
     HELPER_FILE,
+    WIDGET_FILE,
 )
 
 pytestmark_integration = pytest.mark.integration
@@ -31,8 +32,8 @@ class TestPathMatchesGlob:
         assert path_matches_glob("src/foo.ts", "*.test.ts") is False
 
     def test_recursive_directory(self):
-        assert path_matches_glob("src/__tests__/fixtureOnly.spec.ts", "**/__tests__/**")
-        assert path_matches_glob("src/helper.ts", "**/__tests__/**") is False
+        assert path_matches_glob(EXCLUDE_SPEC_FILE, "**/__tests__/**")
+        assert path_matches_glob(HELPER_FILE, "**/__tests__/**") is False
 
     def test_full_path_pattern(self):
         assert path_matches_glob("tests/unit/a.ts", "tests/**")
@@ -41,13 +42,13 @@ class TestPathMatchesGlob:
     def test_any_glob(self):
         patterns = ("**/*.spec.ts", "**/*.test.ts")
         assert path_matches_any_glob("src/widget.spec.ts", patterns)
-        assert path_matches_any_glob("src/widget.ts", patterns) is False
+        assert path_matches_any_glob(WIDGET_FILE, patterns) is False
 
 
 class TestFilterExcludedPaths:
     def test_drops_matching_paths(self):
-        paths = ("src/helper.ts", "src/widget.test.ts")
-        assert filter_excluded_paths(paths, ("**/*.test.ts",)) == ("src/helper.ts",)
+        paths = (HELPER_FILE, "src/widget.test.ts")
+        assert filter_excluded_paths(paths, ("**/*.test.ts",)) == (HELPER_FILE,)
 
 
 class TestResolveExcludeGlobs:
@@ -118,7 +119,7 @@ class TestPruneExcludedDocuments:
         symbols = {row[0] for row in conn.execute("SELECT display_name FROM global_symbols").fetchall()}
         conn.close()
 
-        assert paths == {"src/helper.ts"}
+        assert paths == {HELPER_FILE}
         assert "greet" in symbols
         assert "fixtureOnlyHelper" not in symbols
 

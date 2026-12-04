@@ -7,6 +7,8 @@ from unittest.mock import MagicMock, patch
 from scip_cli.commands import code, refs
 from scip_cli.output import maybe_print_symbol_header, symbol_output_label
 
+from .fixture_catalog import CONSUMER_FILE, HELPER_FILE, WIDGET_FILE
+
 
 class TestSymbolOutputLabel:
     def test_single_match_uses_query_name(self):
@@ -50,7 +52,7 @@ class TestMultiSymbolCode:
             ),
             patch(
                 "scip_cli.commands.code.resolve_def_location",
-                return_value=("src/helper.ts", 4, 6),
+                return_value=(HELPER_FILE, 4, 6),
             ),
             patch(
                 "scip_cli.commands.code.read_source_lines",
@@ -60,7 +62,7 @@ class TestMultiSymbolCode:
             code.main(args)
 
         out = capsys.readouterr().out.strip().splitlines()
-        assert out[0].startswith("src/helper.ts:")
+        assert out[0].startswith(f"{HELPER_FILE}:")
         assert out[0] != "greet"
 
     def test_multiple_symbols_with_headers(self, capsys):
@@ -90,15 +92,15 @@ class TestMultiSymbolCode:
             patch(
                 "scip_cli.commands.code.resolve_def_location",
                 side_effect=lambda _db, _root, sym_id, _sym: {
-                    1: ("src/helper.ts", 4, 6),
-                    2: ("src/widget.ts", 3, 5),
+                    1: (HELPER_FILE, 4, 6),
+                    2: (WIDGET_FILE, 3, 5),
                 }[sym_id],
             ),
             patch(
                 "scip_cli.commands.code.read_source_lines",
                 side_effect=lambda _root, path, start, _end: {
-                    ("src/helper.ts", 4): ["export function greet() {\n"],
-                    ("src/widget.ts", 3): ["  run() {\n"],
+                    (HELPER_FILE, 4): ["export function greet() {\n"],
+                    (WIDGET_FILE, 3): ["  run() {\n"],
                 }[(path, start)],
             ),
         ):
@@ -106,9 +108,9 @@ class TestMultiSymbolCode:
 
         lines = capsys.readouterr().out.strip().splitlines()
         assert lines[0] == "greet"
-        assert lines[1].startswith("src/helper.ts:")
+        assert lines[1].startswith(f"{HELPER_FILE}:")
         assert lines[2] == "Widget.run"
-        assert lines[3].startswith("src/widget.ts:")
+        assert lines[3].startswith(f"{WIDGET_FILE}:")
 
     def test_partial_miss_still_prints(self, capsys):
         args = SimpleNamespace(
@@ -134,7 +136,7 @@ class TestMultiSymbolCode:
             patch("scip_cli.commands.code.resolve_symbol", side_effect=fake_resolve),
             patch(
                 "scip_cli.commands.code.resolve_def_location",
-                return_value=("src/helper.ts", 4, 6),
+                return_value=(HELPER_FILE, 4, 6),
             ),
             patch(
                 "scip_cli.commands.code.read_source_lines",
@@ -145,7 +147,7 @@ class TestMultiSymbolCode:
 
         captured = capsys.readouterr()
         assert "missing" in captured.err
-        assert captured.out.startswith("src/helper.ts:")
+        assert captured.out.startswith(f"{HELPER_FILE}:")
 
 
 class TestMultiSymbolRefs:
@@ -166,8 +168,8 @@ class TestMultiSymbolRefs:
             patch(
                 "scip_cli.commands.refs.get_exact_refs",
                 side_effect=lambda _db, sym_id, *_args, **_kwargs: {
-                    1: [("src/consumer.ts", 10)],
-                    2: [("src/widget.ts", 20)],
+                    1: [(CONSUMER_FILE, 10)],
+                    2: [(WIDGET_FILE, 20)],
                 }[sym_id],
             ),
         ):
@@ -176,7 +178,7 @@ class TestMultiSymbolRefs:
         captured = capsys.readouterr()
         assert captured.err == ""
         lines = captured.out.strip().splitlines()
-        assert lines == ["greet", "src/consumer.ts:10", "Widget.run", "src/widget.ts:20"]
+        assert lines == ["greet", f"{CONSUMER_FILE}:10", "Widget.run", f"{WIDGET_FILE}:20"]
 
     def test_paths_only_no_headers(self, capsys):
         args = SimpleNamespace(symbol=["greet", "Widget.run"], limit=10, path=None, paths_only=True)
@@ -195,11 +197,11 @@ class TestMultiSymbolRefs:
             patch(
                 "scip_cli.commands.refs.get_exact_refs",
                 side_effect=lambda _db, sym_id, *_args, **_kwargs: {
-                    1: [("src/consumer.ts", 10)],
-                    2: [("src/widget.ts", 20)],
+                    1: [(CONSUMER_FILE, 10)],
+                    2: [(WIDGET_FILE, 20)],
                 }[sym_id],
             ),
         ):
             refs.main(args)
 
-        assert capsys.readouterr().out.strip().splitlines() == ["src/consumer.ts", "src/widget.ts"]
+        assert capsys.readouterr().out.strip().splitlines() == [CONSUMER_FILE, WIDGET_FILE]
