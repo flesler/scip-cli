@@ -5,17 +5,17 @@ description: Read when adding or changing a scip-cli CLI subcommand.
 
 # New or changed CLI command
 
-User-facing reference lives in `scip_cli/SKILL.md` + `README.md` (must match `scip_cli/__main__.py` flags). Run `scip-cli skill` to verify dump.
+Argparse in [`scip_cli/__main__.py`](../../scip_cli/__main__.py) is the flag source. Judgment docs: [`scip_cli/SKILL.md`](../../scip_cli/SKILL.md) + [`README.md`](../../README.md) (purpose, gotchas — not a flag mirror). Run `scip-cli skill` to verify dump.
 
 ## Checklist
 
 1. **`scip_cli/commands/<name>.py`** — `main(args)`; thin handler. Use `session.setup()` for index DB unless the command is `reindex` / `skill`.
 2. **`scip_cli/__main__.py`** — import; `add_parser`; wire `dispatch["<name>"] = <module>.main`.
-3. **Shared flags** — reuse `scip_cli/cli_args.py` (`add_path_argument`, `add_limit_argument`, …) when siblings use them.
+3. **Shared flags** — reuse [`scip_cli/cli_args.py`](../../scip_cli/cli_args.py) when siblings use them.
 4. **SQL** — keep queries in `scip_cli/queries.py` or `scip_cli/analyze/`, not fat command modules.
-5. **Docs** — quick-guide row + `### <name>` section in `scip_cli/SKILL.md`; bullet in README § Commands.
-6. **Tests** — `tests/test_e2e.py` (or `test_e2e_analyze_patterns.py` for analyze-only); add `scip_cli.commands.<name>.setup` to `tests/e2e_harness.py` `COMMAND_SETUP_PATHS`.
-7. **Verify** — follow skill `test`; run narrowed pytest then e2e loop.
+5. **Docs** — quick-guide row + `### <name>` in SKILL (behavior only); README § Commands bullet; users run `scip-cli <name> --help` for flags.
+6. **Tests** — `tests/test_e2e.py` (or `test_e2e_analyze_patterns.py`); add `scip_cli.commands.<name>.setup` to [`tests/e2e_harness.py`](../../tests/e2e_harness.py) `COMMAND_SETUP_PATHS`.
+7. **Verify** — follow [skill `test`](test/SKILL.md); run narrowed pytest then e2e loop.
 
 ## Patterns
 
@@ -34,5 +34,5 @@ User-facing reference lives in `scip_cli/SKILL.md` + `README.md` (must match `sc
 
 ## Cursor repo conventions
 
-- **Skills** (`.cursor/skills/<name>/`, frontmatter `name:` = folder name): agent reads when the task matches — e.g. `test`, `sql-bench`, `new-command`.
-- **Commands** (`.cursor/commands/`): only workflows **you** invoke with slash — e.g. `dogfood`, `migration-problems`. Never duplicate the same workflow as a skill and a command.
+- **Skills** ([`.cursor/skills/<name>/`](../)): agent reads when the task matches.
+- **Commands** ([`.cursor/commands/`](../../.cursor/commands/)): slash workflows you invoke — e.g. `dogfood`. Never duplicate the same workflow as a skill and a command.

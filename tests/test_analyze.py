@@ -6,6 +6,13 @@ from scip_cli.analyze import symbol as symbol_checks
 from scip_cli.analyze.common import analyze_noise, is_component_props_type, is_test_path
 
 from .analyze_db import AnalyzeDbBuilder, mini_codebase_db
+from .fixture_catalog import (
+    CLASSIFY_LEAF_FILE,
+    CLASSIFY_LEAF_TEST_FILE,
+    TYPE_A_FILE,
+    TYPE_B_FILE,
+    USER_FILE,
+)
 
 
 class TestAnalyzeNoise:
@@ -73,10 +80,10 @@ class TestProjectAnalyze:
 
     def test_cycles_ignores_type_only_mutual_imports(self):
         b = AnalyzeDbBuilder()
-        t_a = b.define_type("src/types/a.ts", "AType")
-        t_b = b.define_type("src/types/b.ts", "BType")
-        b.reference("src/types/a.ts", t_b)
-        b.reference("src/types/b.ts", t_a)
+        t_a = b.define_type(TYPE_A_FILE, "AType")
+        t_b = b.define_type(TYPE_B_FILE, "BType")
+        b.reference(TYPE_A_FILE, t_b)
+        b.reference(TYPE_B_FILE, t_a)
         lines = project_checks.cycles(b.finish(), limit=10)
         assert not any("types/a.ts" in line and "types/b.ts" in line for line in lines)
 
@@ -99,14 +106,14 @@ class TestProjectAnalyze:
         callee = b.define("src/lib/callee.ts", "calleeFn", start=0, end=5)
         wrapper = b.define("src/shim/wrap.ts", "wrapFn", start=0, end=2)
         b.reference("src/shim/wrap.ts", callee)
-        b.reference("src/user.ts", wrapper)
+        b.reference(USER_FILE, wrapper)
         lines = project_checks.one_line_exports(b.finish(), limit=10)
         assert any("wrapFn" in line and "delegate" in line for line in lines)
 
     def test_one_line_exports_skips_without_outbound_call(self):
         b = AnalyzeDbBuilder()
         fn = b.define("src/h.ts", "greet", start=0, end=5)
-        b.reference("src/user.ts", fn)
+        b.reference(USER_FILE, fn)
         lines = project_checks.one_line_exports(b.finish(), limit=10)
         assert not any("greet" in line for line in lines)
 
@@ -284,9 +291,9 @@ class TestProjectAnalyze:
 
     def test_single_importer_files_tags_test_only_importer(self):
         b = AnalyzeDbBuilder()
-        sym = b.define("src/heuristic/classifyLeaf.ts", "classifyLeaf")
-        b.import_symbol("src/heuristic/classifyLeaf.test.ts", sym)
-        b.reference("src/heuristic/classifyLeaf.test.ts", sym)
+        sym = b.define(CLASSIFY_LEAF_FILE, "classifyLeaf")
+        b.import_symbol(CLASSIFY_LEAF_TEST_FILE, sym)
+        b.reference(CLASSIFY_LEAF_TEST_FILE, sym)
         lines = project_checks.single_importer_files(b.finish(), limit=20)
         assert any(
             "classifyLeaf.ts" in line and "classifyLeaf.test.ts" in line and "[test-only]" in line for line in lines
@@ -315,9 +322,9 @@ class TestFileAnalyze:
     def test_single_use_imports_requires_one_import_and_one_use_globally(self):
         b = AnalyzeDbBuilder()
         sym = b.define("src/lib/once.ts", "onceFn")
-        b.import_symbol("src/user.ts", sym)
-        b.reference("src/user.ts", sym)
-        lines = file_checks.single_use_imports(b.finish(), "src/user.ts", limit=10)
+        b.import_symbol(USER_FILE, sym)
+        b.reference(USER_FILE, sym)
+        lines = file_checks.single_use_imports(b.finish(), USER_FILE, limit=10)
         assert any("onceFn" in line for line in lines)
 
     def test_single_use_imports_skips_many_importers(self):
@@ -334,10 +341,10 @@ class TestFileAnalyze:
     def test_single_use_imports_skips_many_uses_globally(self):
         b = AnalyzeDbBuilder()
         sym = b.define("src/lib/multi.ts", "multiFn")
-        b.import_symbol("src/user.ts", sym)
-        b.reference("src/user.ts", sym)
+        b.import_symbol(USER_FILE, sym)
+        b.reference(USER_FILE, sym)
         b.reference("src/other.ts", sym)
-        lines = file_checks.single_use_imports(b.finish(), "src/user.ts", limit=10)
+        lines = file_checks.single_use_imports(b.finish(), USER_FILE, limit=10)
         assert not any("multiFn" in line for line in lines)
 
     def test_file_consumers_lists_consumer(self):
