@@ -1,28 +1,31 @@
 #!/bin/bash
 set -e
+# Full publish gate (lint + pytest). Pre-commit, CI, release — same checks, no skip flags.
+source "$(dirname "$0")/lint.sh"
+require_dev_venv
 
-cd "$(dirname "$0")/.."
-
-# Use venv-local binaries (CI and local dev both use .venv)
-RUFF=".venv/bin/ruff"
-PYRIGHT=".venv/bin/basedpyright"
-PYTEST=".venv/bin/pytest"
-
-if [ ! -f "$RUFF" ]; then
-    echo "Error: ruff not found in .venv. Run: pip install -e '.[dev]'"
-    exit 1
-fi
-
-echo "Linting..."
-$RUFF check .
-
-echo "Formatting..."
-$RUFF format --check .
-
-echo "Type checking..."
-$PYRIGHT --warnings scip_cli/ scripts/
+run_ruff
 
 echo "Running tests..."
-$PYTEST
+pyright_log="$(mktemp)"
+trap 'rm -f "$pyright_log"' EXIT
+$PYRIGHT --warnings scip_cli/ scripts/ >"$pyright_log" 2>&1 &
+pyright_pid=$!
+pytest_ec=0
+$PYTEST || pytest_ec=$?
+pyright_ec=0
+if ! wait "$pyright_pid"; then
+    pyright_ec=$?
+fi
+if [ -s "$pyright_log" ]; then
+    echo "Type checking..."
+    cat "$pyright_log"
+fi
+if [ "$pyright_ec" -ne 0 ]; then
+    exit "$pyright_ec"
+fi
+if [ "$pytest_ec" -ne 0 ]; then
+    exit "$pytest_ec"
+fi
 
 echo "All checks passed!"

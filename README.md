@@ -72,7 +72,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
-Tests and lint: `scripts/test.sh` (same as CI and pre-commit), or run `pytest`, `ruff check .`, `basedpyright --warnings scip_cli/ scripts/` from `.venv`.
+Tests and lint: `scripts/test.sh` (same as pre-commit and CI). Use `pytest …` for focused runs while developing.
 
 ### 2. Install prerequisites (optional)
 

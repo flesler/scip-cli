@@ -47,7 +47,7 @@ cd scip-cli
 # Install with dev dependencies
 pip install -e ".[dev]"
 
-# Install pre-commit hook (same command as CI — no pre-push hook)
+# Pre-commit hook runs the same gate as CI
 pre-commit install
 
 ./scripts/test.sh
@@ -55,7 +55,8 @@ pre-commit install
 
 ## Testing
 
-- Full gate: `./scripts/test.sh` (lint, format, basedpyright, pytest)
+- Full gate: `./scripts/test.sh` (pre-commit and CI — always ruff, basedpyright, and pytest)
+- Optional: `./scripts/lint.sh` for a manual static pass only; never a substitute for `test.sh`
 - E2E tests require Node.js and `npx` (for `scip-typescript`)
 - E2e conventions are enforced by [`tests/test_repo_guards.py`](tests/test_repo_guards.py); details in [skill `test`](.cursor/skills/test/SKILL.md)
 

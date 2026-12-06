@@ -20,13 +20,24 @@ jobs:
 
       - name: Restore cached virtualenv
         uses: actions/cache/restore@v4
+        id: venv_cache
         with:
           key: venv-${{ runner.os }}-${{ steps.setup_python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
           path: .venv
 
+      - name: Restore scip CLI binary
+        uses: actions/cache/restore@v4
+        id: scip_bin_cache
+        with:
+          key: scip-bin-${{ runner.os }}-0.9.0
+          path: ~/.local/bin/scip
+
       - name: Create venv and install dependencies
         run: |
-          python -m venv .venv
+          set -e
+          if [ ! -d .venv ]; then
+            python -m venv .venv
+          fi
           source .venv/bin/activate
           pip install -e ".[dev]"
           # GitHub npx spec runs prepare (needs pnpm for snapshot fixtures); CI installs a built global binary instead.
@@ -37,20 +48,33 @@ jobs:
           npm install -g .
           cd -
           mkdir -p ~/.local/bin
-          scip_tgz="$(mktemp)"
-          curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
-            -o "$scip_tgz" \
-            "https://github.com/scip-code/scip/releases/download/v0.9.0/scip-linux-amd64.tar.gz"
-          tar xzf "$scip_tgz" -C ~/.local/bin
-          rm -f "$scip_tgz"
+          if [ "${{ steps.scip_bin_cache.outputs.cache-hit }}" != "true" ]; then
+            scip_tgz="$(mktemp)"
+            curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+              -o "$scip_tgz" \
+              "https://github.com/scip-code/scip/releases/download/v0.9.0/scip-linux-amd64.tar.gz"
+            tar xzf "$scip_tgz" -C ~/.local/bin
+            rm -f "$scip_tgz"
+          else
+            chmod +x ~/.local/bin/scip
+            echo "Restored scip binary from cache"
+          fi
           echo "$VIRTUAL_ENV/bin" >> $GITHUB_PATH
           echo "VIRTUAL_ENV=$VIRTUAL_ENV" >> $GITHUB_ENV
 
       - name: Save cached virtualenv
+        if: steps.venv_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           key: venv-${{ runner.os }}-${{ steps.setup_python.outputs.python-version }}-${{ hashFiles('pyproject.toml') }}
           path: .venv
+
+      - name: Save scip CLI binary
+        if: steps.scip_bin_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          key: scip-bin-${{ runner.os }}-0.9.0
+          path: ~/.local/bin/scip
 
       - name: Run publish gate
         run: ./scripts/test.sh
