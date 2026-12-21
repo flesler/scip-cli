@@ -12,6 +12,7 @@ from scip_cli.queries import resolve_file, resolve_symbol
 from scip_cli.source import read_source_lines
 from scip_cli.sql import escape_like
 from scip_cli.symbols import SymbolKind, extract_leaf_name, infer_kind, is_type_or_interface_symbol, kind_sql_clause
+from tests.fixture_catalog import FN_RESOLVE_LEAF_TOKEN, RESOLVE_LEAF_TOKEN_BATCH_FILE
 
 from .fixture_catalog import HELPER_FILE
 
@@ -654,6 +655,69 @@ class TestGetExactRefs:
             refs = get_exact_refs(conn, 1, tmpdir, 10)
             assert len(refs) == 1
             assert refs[0] == ("test.py", 4)  # Line 4 (1-indexed)
+            conn.close()
+
+    def test_each_line_in_multiline_mention_chunk(self):
+        """Indexer-sized chunks can cover imports and many uses; refs lists every matching line."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            conn = self._create_test_db()
+            rel = RESOLVE_LEAF_TOKEN_BATCH_FILE
+            test_file = Path(tmpdir) / rel
+            test_file.parent.mkdir(parents=True)
+            test_file.write_text(
+                "import { resolveLeafToken } from './resolveLeafToken'\n"
+                "\n"
+                "export function batchResolve() {\n"
+                "  resolveLeafToken('a')\n"
+                "  resolveLeafToken('b')\n"
+                "}\n"
+            )
+
+            conn.execute(
+                "INSERT INTO global_symbols (id, symbol, display_name) VALUES (?, ?, ?)",
+                (1, f"scip-typescript fixture `resolveLeafToken.ts`/{FN_RESOLVE_LEAF_TOKEN}().", FN_RESOLVE_LEAF_TOKEN),
+            )
+            conn.execute("INSERT INTO documents (id, relative_path) VALUES (?, ?)", (1, rel))
+            conn.execute(
+                "INSERT INTO chunks (id, document_id, start_line, end_line) VALUES (?, ?, ?, ?)",
+                (1, 1, 0, 5),
+            )
+            conn.execute("INSERT INTO mentions (symbol_id, chunk_id, role) VALUES (?, ?, ?)", (1, 1, 0))
+            conn.commit()
+
+            refs = get_exact_refs(conn, 1, tmpdir, 20)
+            assert sorted(refs) == [
+                (rel, 1),
+                (rel, 4),
+                (rel, 5),
+            ]
+            conn.close()
+
+    def test_two_uses_in_one_chunk_both_listed(self):
+        """Regression: do not stop after the first matching line inside one mention chunk."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            conn = self._create_test_db()
+            rel = "src/heuristic/twinPick.ts"
+            test_file = Path(tmpdir) / rel
+            test_file.parent.mkdir(parents=True)
+            test_file.write_text(
+                "export function twinPick() {\n  pickLeafLabel('first')\n  pickLeafLabel('second')\n}\n"
+            )
+
+            conn.execute(
+                "INSERT INTO global_symbols (id, symbol, display_name) VALUES (?, ?, ?)",
+                (1, "scip-typescript fixture `pickLeaf.ts`/pickLeafLabel().", "pickLeafLabel"),
+            )
+            conn.execute("INSERT INTO documents (id, relative_path) VALUES (?, ?)", (1, rel))
+            conn.execute(
+                "INSERT INTO chunks (id, document_id, start_line, end_line) VALUES (?, ?, ?, ?)",
+                (1, 1, 0, 3),
+            )
+            conn.execute("INSERT INTO mentions (symbol_id, chunk_id, role) VALUES (?, ?, ?)", (1, 1, 0))
+            conn.commit()
+
+            refs = get_exact_refs(conn, 1, tmpdir, 10)
+            assert sorted(refs) == [(rel, 2), (rel, 3)]
             conn.close()
 
     def test_max_refs_limit(self):

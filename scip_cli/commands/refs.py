@@ -55,7 +55,6 @@ def _refs_from_chunk_groups(by_doc, project_root, leaf):
                 if _leaf_appears_on_line(leaf, lines[line_idx]):
                     results.append((rel_path, line_idx + offset + 1))
                     found = True
-                    break
             if not found:
                 results.append((rel_path, start_line + 1))
 

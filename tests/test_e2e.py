@@ -16,10 +16,12 @@ from tests.fixture_catalog import (
     FIELD_ERROR_CODE,
     FIELD_VERBOSE,
     FN_GREET,
+    FN_RESOLVE_LEAF_TOKEN,
     HELPER_FILE,
     LIB_HANDLER_FILE,
     METHOD_RUN,
     MUTATION_AGGREGATE_FILE,
+    RESOLVE_LEAF_TOKEN_BATCH_FILE,
     TYPE_ERROR_CODE,
     TYPE_OPTIONS,
     USER_FILE,
@@ -144,6 +146,17 @@ class TestRefs:
         assert METHOD_RUN in lines
         assert CONSUMER_FILE in result.stdout
         assert USER_FILE in result.stdout
+
+    def test_refs_lists_every_use_inside_one_index_chunk(self, cli):
+        """Real index can group several call sites in one chunk; refs must not stop at the first."""
+        result = cli.run("refs", FN_RESOLVE_LEAF_TOKEN, "--limit", "50")
+        assert result.returncode == 0
+        batch_lines = {
+            int(line.split(":", 1)[1])
+            for line in result.stdout.splitlines()
+            if line.startswith(f"{RESOLVE_LEAF_TOKEN_BATCH_FILE}:")
+        }
+        assert {4, 5, 6} <= batch_lines
 
 
 class TestMembers:
