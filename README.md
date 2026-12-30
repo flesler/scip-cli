@@ -265,6 +265,10 @@ scip-cli reindex --no-incremental   # full rebuild; clears shard manifest
 
 `--path` limits which discovered tsconfig **directories** are indexed (prefix match, same idea as query `--path`). `--tsconfig` skips discovery and indexes those `tsconfig*.json` **files** (repeatable; globs are repo-relative to the detected project root — run from monorepo root or shorten the glob). File-based runs default to one `scip-typescript` process per file so each gets its own heap (`SCIP_CLI_TS_INDEX_BATCH_SIZE` still overrides). Cannot combine `--path` and `--tsconfig`. **TypeScript only** for `--path` and `--tsconfig`. Scope and exclude defaults are saved in `metadata.json` next to `index.db` and reused on later `reindex` runs; use `reindex --fresh` to clear them and restore a full index. `--exclude` updates the persisted exclude list (honored during incremental reindex too); a lone bare `--exclude` clears it. Incremental is the default in git TypeScript repos; `--no-incremental`, `--fresh`, `--unversioned`, or non-git force full reindex.
 
+`--path src/server/features` also selects an ancestor project whose `include` covers that directory (for example, `src/**/*`). Scope selects whole projects, not individual files.
+
+To count consumers outside the build, the index adds a sibling `scripts/` directory to a primary `tsconfig.json` with a nonempty local `include` and no `files`. It leaves explicit scripts patterns, exclusions, and `scripts/tsconfig.json` alone. This uses a temporary config; your build is unchanged. Use `--exclude 'scripts/**'` to omit those documents.
+
 When a tsconfig (after `extends`) has `allowJs: true`, matching `.js`/`.jsx` files under that config's `include`/`files` are indexed too (same roots as `.ts`/`.tsx`). `allowJs: false` or unset leaves JavaScript out. JS-only repos with no `tsconfig.json` still use `--infer-tsconfig`.
 
 Run `scip-cli reindex` after changing scope, `.scip-cli.json` index settings, or when you want a fresh index.

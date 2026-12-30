@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 from .metadata import IndexMetadata, load_metadata, save_metadata
@@ -53,8 +54,15 @@ def _pattern_covers_scope_dir(pattern: str, rel_dir: str) -> bool:
     norm = pattern.replace("\\", "/").lstrip("./")
     if norm == rel_dir or norm.startswith(f"{rel_dir}/"):
         return True
-    head = norm.split("/")[0]
-    return head == rel_dir or head == "**"
+    parts = norm.split("/")
+    for index, directory in enumerate(rel_dir.split("/")):
+        if index >= len(parts):
+            return "." not in parts[-1] and "*" not in parts[-1]
+        if parts[index] == "**":
+            return True
+        if not fnmatchcase(directory, parts[index]):
+            return False
+    return True
 
 
 def tsconfig_covers_scope_prefix(

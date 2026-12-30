@@ -4,6 +4,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from scip_cli.indexing.shards import tsconfig_chain_digest
 from scip_cli.indexing.source_discovery import (
     _walk_glob_source_files,
     clear_git_index_cache,
@@ -31,6 +32,22 @@ def _write_ts_project(root: Path, rel_dir: str, *, source: str = "export const x
     src.mkdir(parents=True, exist_ok=True)
     (src / "index.ts").write_text(source, encoding="utf-8")
     return Path(rel_dir)
+
+
+def test_script_overlay_tracks_shard_membership_and_respects_excludes(tmp_path):
+    project = _write_ts_project(tmp_path, ".")
+    config = tmp_path / "tsconfig.json"
+    before = tsconfig_chain_digest(project, config)
+    script = tmp_path / "scripts" / "report.ts"
+    script.parent.mkdir()
+    script.write_text("export {};\n", encoding="utf-8")
+    assert tsconfig_chain_digest(project, config) != before
+    assert path_matches_tsconfig_shard(tmp_path, config, "scripts/report.ts")
+    assert script in list_project_source_files(tmp_path, project)
+
+    config.write_text('{"include":["src/**/*.ts"],"exclude":["scripts"]}', encoding="utf-8")
+    assert not path_matches_tsconfig_shard(tmp_path, config, "scripts/report.ts")
+    assert script not in list_project_source_files(tmp_path, project)
 
 
 class TestSkipDirGlob:

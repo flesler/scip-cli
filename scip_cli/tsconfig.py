@@ -152,12 +152,34 @@ def resolved_exclude(path: Path) -> list[str]:
     return []
 
 
+def script_include(path: Path, config: dict[str, object] | None = None) -> str | None:
+    """Include sibling tooling in the index without changing the package's build."""
+    if path.name != "tsconfig.json":
+        return None
+    scripts = path.parent / "scripts"
+    if not scripts.is_dir() or scripts.is_symlink() or (scripts / "tsconfig.json").exists():
+        return None
+    config = config or read_json(path) or {}
+    include = config.get("include")
+    if not isinstance(include, list) or not include or "files" in config:
+        return None
+    if any(str(item).removeprefix("./").split("/")[0] in {"scripts", "**"} for item in include):
+        return None
+    exclude = config.get("exclude")
+    if isinstance(exclude, list) and any(
+        str(item).removeprefix("./").rstrip("/") in {"scripts", "scripts/**", "scripts/**/*"} for item in exclude
+    ):
+        return None
+    return "scripts/**/*"
+
+
 def resolved_include_or_files(path: Path) -> tuple[list[str] | None, list[str] | None]:
-    """First `include` or `files` found walking leaf → base. The other is None."""
-    for _file, data in walk_tsconfig_chain(path):
+    """Effective index patterns, including tooling alongside a leaf config."""
+    for file, data in walk_tsconfig_chain(path):
         include = data.get("include")
         if isinstance(include, list) and all(isinstance(item, str) for item in include):
-            return include, None
+            scripts = script_include(path, data) if file == path.resolve() else None
+            return [*include, scripts] if scripts else include, None
         files = data.get("files")
         if isinstance(files, list) and all(isinstance(item, str) for item in files):
             return None, files
@@ -199,19 +221,17 @@ def absolutize_patterns(patterns: list[str], base_dir: Path) -> list[str]:
 
 
 def allow_js_overlay(tsconfig_path: Path) -> dict[str, object] | None:
-    """Temp tsconfig body that adds JS includes when allowJs is true.
-
-    Returns None when JS is already covered or allowJs is false. `include`/`files`
-    are absolute so the overlay can live outside the project directory.
-    """
+    """Temporary index config for extra scripts and allowJs patterns."""
     path = tsconfig_path.resolve()
-    if not path.is_file() or not resolved_allow_js(path):
+    allow_js = resolved_allow_js(path)
+    scripts = script_include(path)
+    if not allow_js and not scripts:
         return None
     include, files = resolved_include_or_files(path)
     base_dir = path.parent
     if include is not None:
-        extra = extra_js_patterns(include)
-        if not extra:
+        extra = extra_js_patterns(include) if allow_js else []
+        if not extra and not scripts:
             return None
         return {
             "extends": path.as_posix(),

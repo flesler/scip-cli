@@ -92,9 +92,9 @@ _RG_STEM = (
 )
 
 FALSE_POSITIVE_PREFACES: dict[str, str] = {
-    "dead_exports": ("Warn: SCIP misses require()/default exports; empty rdeps is not unused. " + _RG_STEM),
+    "dead_exports": ("Warn: empty rdeps can mean unindexed callers or missed require()/default exports. " + _RG_STEM),
     "dead_files": (
-        "Warn: SCIP often has no import edge (named import, barrel, require). "
+        "Warn: callers can be outside the index or missing an import edge (named import, barrel, require). "
         + "Shebang, package.json main/bin/scripts (incl. dist→src), index.html script src, "
         + "and monorepo packages are entrypoints. "
         + _RG_STEM
@@ -105,7 +105,7 @@ FALSE_POSITIVE_PREFACES: dict[str, str] = {
     "cycles": ("Warn: remaining cycles may be barrel re-exports. Confirm the listed files before refactoring."),
     "dead_in_file": ("Warn: SCIP may miss dynamic loading and export const arrows. " + _RG_STEM),
     "unreferenced_in_file": ("Warn: no index mentions — may still be registered dynamically. " + _RG_STEM),
-    "unused_imports": ("Warn: may still be a type-only use SCIP did not bind. " + _RG_STEM),
+    "unused_imports": "Warn: SCIP may miss type-only uses. Verify the local binding: rg -w NAME FILE (same file).",
     "single_use_imports": ("Warn: one import site and one use in the whole index — not per-file. " + _RG_STEM),
     "single_importer_files": (
         "Warn: only one SCIP importer — barrels and dynamic imports are often missing. "

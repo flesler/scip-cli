@@ -64,14 +64,22 @@ class TestIndexScope:
         projects = typescript_projects(tmp_path)
         assert projects == [Path("packages/worker")]
 
-    def test_typescript_projects_path_scope_matches_root_tsconfig_include(self, tmp_path):
+    @pytest.mark.parametrize("scope", ["src", "src/server/features"])
+    def test_typescript_projects_path_scope_matches_root_tsconfig_include(self, tmp_path, scope):
         _write(tmp_path / "package.json", "{}")
         _write(tmp_path / "tsconfig.json", json.dumps({"include": ["src/**/*.ts"]}))
-        _write(tmp_path / "src" / "foo.ts", "export const x = 1\n")
-        save_index_scope(tmp_path, ["src"])
+        _write(tmp_path / scope / "foo.ts", "export const x = 1\n")
+        save_index_scope(tmp_path, [scope])
 
         projects = typescript_projects(tmp_path)
         assert projects == [Path(".")]
+
+    @pytest.mark.parametrize("pattern", ["src/*.ts", "src/other/**/*.ts"])
+    def test_scope_rejects_uncovered_descendants(self, tmp_path, pattern):
+        _write(tmp_path / "tsconfig.json", json.dumps({"include": [pattern]}))
+        save_index_scope(tmp_path, ["src/server/features"])
+        with pytest.raises(RuntimeError, match="No TypeScript projects found"):
+            typescript_projects(tmp_path)
 
     def test_path_scope_does_not_match_unrelated_package_src_include(self, tmp_path):
         _write(tmp_path / "package.json", json.dumps({"workspaces": ["packages/api"]}))

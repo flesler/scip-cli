@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 
 from ..metadata import index_unversioned
-from ..tsconfig import tsconfig_for_project, walk_tsconfig_chain
+from ..tsconfig import script_include, tsconfig_for_project, walk_tsconfig_chain
 from .git_delta import GitIndexDelta, git_head, git_is_ancestor
 
 MANIFEST_VERSION = 4
@@ -48,6 +48,7 @@ def tsconfig_chain_digest(project: Path, tsconfig: Path | None) -> str:
     digest.update(shard_key(project).encode())
     digest.update(b"\0")
     if tsconfig is not None:
+        digest.update((script_include(tsconfig) or "").encode())
         for path, _data in walk_tsconfig_chain(tsconfig):
             digest.update(path.as_posix().encode())
             digest.update(b"\0")

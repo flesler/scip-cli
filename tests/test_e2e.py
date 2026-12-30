@@ -31,6 +31,17 @@ from tests.fixture_catalog import (
 pytestmark = pytest.mark.integration
 
 
+def test_script_outside_build_include_counts_as_consumer(cli):
+    target = "src/reporting/total.ts"
+    result = cli.run("rdeps", target)
+    assert result.returncode == 0
+    assert "scripts/local/report.ts" in result.stdout
+    result = cli.run("analyze", target, "--check", "dead_exports,dead_files")
+    assert result.returncode == 0
+    assert "calculateTotal" not in result.stdout
+    assert target not in result.stdout.splitlines()
+
+
 class TestCliBasics:
     def test_version(self):
         result = run_cli(["--version"])

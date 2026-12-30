@@ -51,6 +51,15 @@ def _contains_path(lines: list[str], path: str) -> bool:
 
 
 class TestAnalyzePatternsE2E:
+    def test_imports_match_exports_and_ignore_used_types(self, indexed_fixture):
+        db = _db(indexed_fixture)
+        try:
+            path = "src/importConsumer.ts"
+            assert file_checks.unused_imports(db, path) == []
+            assert "readMessage" in file_checks.single_use_imports(db, path)
+        finally:
+            db.close()
+
     def test_lazy_default_export_not_dead(self, indexed_fixture):
         db = _db(indexed_fixture)
         try:
